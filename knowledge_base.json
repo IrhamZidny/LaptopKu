@@ -1,0 +1,574 @@
+{
+  "metadata": {
+    "name": "LaptopKu Knowledge Base",
+    "version": "2.2.0",
+    "domain": "Pemilihan Laptop (Consumer & Professional Computing)",
+    "approach": "Constraint-Based & Rule-Based Recommender System dengan Weighted Utility Scoring, Capability Benchmarks, Progressive Constraint Relaxation, Upgradeability Rule, dan Explainability",
+    "exchange_rate_eur_to_idr": 19700,
+    "exchange_rate_note": "Kurs asumsi tetap 1 EUR = Rp 19.700 (mengacu kisaran kurs pasar tengah saat pembuatan aplikasi; harga asli EUR tetap ditampilkan).",
+    "dataset_source": "laptop_price - dataset.csv (1.275 baris, 15 kolom, 0 missing value, katalog pasar Eropa 2017–2018)",
+    "author": "Kelompok 11 - Muhammad Irham Zidny (1301223461), Telkom University"
+  },
+  "tier_hierarchies": {
+    "cpu_tier": {"Entry": 1, "Mid": 2, "High": 3},
+    "gpu_tier": {"Entry": 1, "Mid": 2, "High": 3}
+  },
+  "os_groups": {
+    "Bebas (Semua OS)": [],
+    "Windows": ["Windows 10", "Windows 7", "Windows 10 S"],
+    "macOS": ["macOS", "Mac OS X"],
+    "Linux": ["Linux"],
+    "Chrome OS / Android": ["Chrome OS", "Android"],
+    "No OS (DOS)": ["No OS"]
+  },
+  "mobility_profiles": {
+    "Bebas (Sering di meja)": {
+      "rule_id": "MOB-01",
+      "max_weight_kg": 5.0,
+      "ideal_weight_kg": 2.5,
+      "description": "Tidak membatasi bobot; pas untuk pemakaian menetap di meja."
+    },
+    "Sedang (≤ 2,2 kg)": {
+      "rule_id": "MOB-02",
+      "max_weight_kg": 2.2,
+      "ideal_weight_kg": 1.8,
+      "description": "Bobot maksimal 2,2 kg, masih nyaman dibawa sesekali."
+    },
+    "Ringan (≤ 1,6 kg)": {
+      "rule_id": "MOB-03",
+      "max_weight_kg": 1.6,
+      "ideal_weight_kg": 1.3,
+      "description": "Bobot maksimal 1,6 kg untuk dibawa rutin kuliah atau kerja."
+    },
+    "Super Ringan (≤ 1,3 kg)": {
+      "rule_id": "MOB-04",
+      "max_weight_kg": 1.3,
+      "ideal_weight_kg": 1.1,
+      "description": "Bobot maksimal 1,3 kg untuk traveling dan mobilitas tinggi."
+    }
+  },
+  "capability_benchmarks": {
+    "gaming": [
+      {
+        "id": "CAP-G1",
+        "name": "Genshin Impact",
+        "order": 1,
+        "min_ram_gb": 8,
+        "min_cpu_tier": "Entry",
+        "min_gpu_score": 0.30,
+        "require_dedicated_gpu": false,
+        "require_ssd": false,
+        "source": "HoYoverse Official Minimum PC (GT 1030 / 8 GB RAM)",
+        "requirement_summary": "RAM ≥ 8 GB, GPU setara GT 1030 / Iris Plus / Entry Dedicated"
+      },
+      {
+        "id": "CAP-G2",
+        "name": "GTA V",
+        "order": 2,
+        "min_ram_gb": 8,
+        "min_cpu_tier": "Entry",
+        "min_gpu_score": 0.42,
+        "require_dedicated_gpu": true,
+        "require_ssd": false,
+        "source": "Rockstar Games Recommended Legacy PC (GTX 660 / 8 GB RAM)",
+        "requirement_summary": "RAM ≥ 8 GB, GPU Dedicated setara 940MX / MX150 / GTX 660+"
+      },
+      {
+        "id": "CAP-G3",
+        "name": "EA Sports FC 26",
+        "order": 3,
+        "min_ram_gb": 8,
+        "min_cpu_tier": "Mid",
+        "min_gpu_score": 0.77,
+        "require_dedicated_gpu": true,
+        "require_ssd": false,
+        "source": "EA Official Minimum PC (GTX 1050 Ti / RX 570, 8 GB RAM)",
+        "requirement_summary": "RAM ≥ 8 GB, CPU Mid+, GPU Dedicated setara GTX 1050 Ti / RX 570+"
+      },
+      {
+        "id": "CAP-G4",
+        "name": "Elden Ring",
+        "order": 4,
+        "min_ram_gb": 12,
+        "min_cpu_tier": "Mid",
+        "min_gpu_score": 0.88,
+        "require_dedicated_gpu": true,
+        "require_ssd": false,
+        "source": "Bandai Namco / FromSoftware Official Minimum PC (GTX 1060 / RX 580, 12 GB RAM)",
+        "requirement_summary": "RAM ≥ 12 GB, CPU Mid+, GPU Dedicated setara GTX 1060 / RX 580+"
+      },
+      {
+        "id": "CAP-G5",
+        "name": "Cyberpunk 2077",
+        "order": 5,
+        "min_ram_gb": 12,
+        "min_cpu_tier": "Mid",
+        "min_gpu_score": 0.88,
+        "require_dedicated_gpu": true,
+        "require_ssd": true,
+        "source": "CD Projekt Red Official Minimum PC 2.0 (GTX 1060 6GB / RX 580, 12 GB RAM, Wajib SSD)",
+        "requirement_summary": "RAM ≥ 12 GB, CPU Mid+, GPU Dedicated setara GTX 1060 6GB / RX 580 + Wajib SSD"
+      }
+    ],
+    "creative_workstation": [
+      {
+        "id": "CAP-C1",
+        "name": "AutoCAD / 3D Rendering",
+        "order": 1,
+        "min_ram_gb": 8,
+        "min_cpu_tier": "Mid",
+        "min_gpu_score": 0.54,
+        "require_dedicated_gpu": true,
+        "require_ssd": false,
+        "source": "Autodesk Official Minimum + 3D (8 GB RAM, GPU DX11 ≥ 2 GB VRAM)",
+        "requirement_summary": "RAM ≥ 8 GB, CPU Mid+, GPU Dedicated ≥ 2 GB VRAM (Quadro / FirePro / GTX 950M+)"
+      },
+      {
+        "id": "CAP-C2",
+        "name": "Blender 3D",
+        "order": 2,
+        "min_ram_gb": 16,
+        "min_cpu_tier": "High",
+        "min_gpu_score": 0.63,
+        "require_dedicated_gpu": true,
+        "require_ssd": false,
+        "source": "Blender.org 3D Rendering Spec (16 GB RAM, CPU Multi-Core, GPU Dedicated)",
+        "requirement_summary": "RAM ≥ 16 GB, CPU High, GPU Dedicated setara GTX 960M / GTX 1050 / Quadro M1000M+"
+      },
+      {
+        "id": "CAP-C3",
+        "name": "Premiere Pro 4K",
+        "order": 3,
+        "min_ram_gb": 16,
+        "min_cpu_tier": "High",
+        "min_gpu_score": 0.70,
+        "require_dedicated_gpu": true,
+        "require_ssd": true,
+        "source": "Adobe Official 4K Workflow Spec (≥16 GB RAM, GPU ≥4 GB VRAM, Wajib SSD)",
+        "requirement_summary": "RAM ≥ 16 GB, CPU High, GPU Dedicated ≥ 4 GB VRAM (GTX 1050 / Quadro M1200+) + Wajib SSD"
+      }
+    ]
+  },
+  "use_cases": {
+    "Kuliah / Kantor": {
+      "id": "UC-01",
+      "short_label": "Kuliah & Kantor",
+      "description": "Dokumen, presentasi, browsing banyak tab, rapat daring, dan tugas harian.",
+      "default_budget_hint_idr": 14000000,
+      "hard_constraints": {
+        "min_ram_gb": 4,
+        "min_storage_gb": 128,
+        "min_cpu_tier": "Entry",
+        "min_gpu_tier": "Entry",
+        "require_dedicated_gpu": false,
+        "require_fhd": false,
+        "require_ips": false,
+        "max_weight_kg": null
+      },
+      "soft_preferences": {
+        "preferred_categories": ["Notebook", "Ultrabook", "2 in 1 Convertible"],
+        "secondary_categories": ["Netbook"],
+        "ideal_ram_gb": 8,
+        "ideal_storage_gb": 512,
+        "ideal_weight_kg": 1.8,
+        "prefer_ssd": true,
+        "prefer_ips": false,
+        "prefer_fhd": true,
+        "prefer_touchscreen": false,
+        "prefer_dedicated_gpu": false
+      },
+      "weights": {
+        "cpu": 0.22,
+        "ram": 0.18,
+        "storage": 0.16,
+        "portability": 0.14,
+        "price_value": 0.12,
+        "display": 0.08,
+        "upgradeability": 0.06,
+        "category": 0.04
+      }
+    },
+    "Gaming": {
+      "id": "UC-02",
+      "short_label": "Gaming",
+      "description": "Game 3D modern dan e-sports yang membutuhkan GPU dedicated kuat, CPU stabil, dan RAM lega.",
+      "default_budget_hint_idr": 27000000,
+      "hard_constraints": {
+        "min_ram_gb": 8,
+        "min_storage_gb": 256,
+        "min_cpu_tier": "Mid",
+        "min_gpu_tier": "Mid",
+        "require_dedicated_gpu": true,
+        "require_fhd": true,
+        "require_ips": false,
+        "max_weight_kg": null
+      },
+      "soft_preferences": {
+        "preferred_categories": ["Gaming"],
+        "secondary_categories": ["Notebook", "Workstation"],
+        "ideal_ram_gb": 16,
+        "ideal_storage_gb": 1024,
+        "ideal_weight_kg": 2.6,
+        "prefer_ssd": true,
+        "prefer_ips": true,
+        "prefer_fhd": true,
+        "prefer_touchscreen": false,
+        "prefer_dedicated_gpu": true
+      },
+      "weights": {
+        "gpu": 0.28,
+        "capability": 0.20,
+        "cpu": 0.18,
+        "ram": 0.14,
+        "storage": 0.07,
+        "upgradeability": 0.06,
+        "display": 0.04,
+        "category": 0.02,
+        "price_value": 0.01
+      }
+    },
+    "Desain / Arsitektur / Editing": {
+      "id": "UC-03",
+      "short_label": "Desain & Editing",
+      "description": "CAD, arsitektur, rendering 3D, color grading, dan video editing (lintas kategori Gaming, Workstation, Ultrabook, Notebook).",
+      "default_budget_hint_idr": 29000000,
+      "hard_constraints": {
+        "min_ram_gb": 8,
+        "min_storage_gb": 256,
+        "min_cpu_tier": "Mid",
+        "min_gpu_tier": "Entry",
+        "require_dedicated_gpu": true,
+        "require_fhd": true,
+        "require_ips": false,
+        "max_weight_kg": null
+      },
+      "soft_preferences": {
+        "preferred_categories": ["Workstation", "Gaming", "Ultrabook"],
+        "secondary_categories": ["Notebook", "2 in 1 Convertible"],
+        "ideal_ram_gb": 16,
+        "ideal_storage_gb": 512,
+        "ideal_weight_kg": 2.1,
+        "prefer_ssd": true,
+        "prefer_ips": true,
+        "prefer_fhd": true,
+        "prefer_touchscreen": false,
+        "prefer_dedicated_gpu": true
+      },
+      "weights": {
+        "capability": 0.22,
+        "gpu": 0.20,
+        "cpu": 0.18,
+        "ram": 0.15,
+        "display": 0.11,
+        "storage": 0.06,
+        "upgradeability": 0.05,
+        "category": 0.02,
+        "price_value": 0.01
+      }
+    },
+    "Programming": {
+      "id": "UC-04",
+      "short_label": "Programming",
+      "description": "Coding, kompilasi, Docker/VM, analisis data, dan eksperimen machine learning.",
+      "default_budget_hint_idr": 22000000,
+      "hard_constraints": {
+        "min_ram_gb": 8,
+        "min_storage_gb": 256,
+        "min_cpu_tier": "Mid",
+        "min_gpu_tier": "Entry",
+        "require_dedicated_gpu": false,
+        "require_fhd": true,
+        "require_ips": false,
+        "max_weight_kg": null
+      },
+      "soft_preferences": {
+        "preferred_categories": ["Ultrabook", "Notebook", "Workstation"],
+        "secondary_categories": ["Gaming", "2 in 1 Convertible"],
+        "ideal_ram_gb": 16,
+        "ideal_storage_gb": 512,
+        "ideal_weight_kg": 1.9,
+        "prefer_ssd": true,
+        "prefer_ips": true,
+        "prefer_fhd": true,
+        "prefer_touchscreen": false,
+        "prefer_dedicated_gpu": false
+      },
+      "weights": {
+        "cpu": 0.28,
+        "ram": 0.26,
+        "storage": 0.16,
+        "upgradeability": 0.10,
+        "display": 0.08,
+        "gpu": 0.06,
+        "portability": 0.04,
+        "price_value": 0.02
+      }
+    },
+    "Mobilitas Tinggi": {
+      "id": "UC-05",
+      "short_label": "Mobilitas Tinggi",
+      "description": "Sering berpindah lokasi, kerja dari kafe, rapat luar kantor, dan perjalanan jauh.",
+      "default_budget_hint_idr": 20000000,
+      "hard_constraints": {
+        "min_ram_gb": 4,
+        "min_storage_gb": 128,
+        "min_cpu_tier": "Entry",
+        "min_gpu_tier": "Entry",
+        "require_dedicated_gpu": false,
+        "require_fhd": false,
+        "require_ips": false,
+        "max_weight_kg": 1.6
+      },
+      "soft_preferences": {
+        "preferred_categories": ["Ultrabook", "2 in 1 Convertible", "Netbook"],
+        "secondary_categories": ["Notebook"],
+        "ideal_ram_gb": 8,
+        "ideal_storage_gb": 256,
+        "ideal_weight_kg": 1.25,
+        "prefer_ssd": true,
+        "prefer_ips": true,
+        "prefer_fhd": true,
+        "prefer_touchscreen": true,
+        "prefer_dedicated_gpu": false
+      },
+      "weights": {
+        "portability": 0.30,
+        "cpu": 0.20,
+        "ram": 0.16,
+        "storage": 0.14,
+        "display": 0.10,
+        "category": 0.05,
+        "price_value": 0.03,
+        "upgradeability": 0.02
+      }
+    }
+  },
+  "rules": [
+    {
+      "id": "R-01",
+      "scope": "Global",
+      "category": "Hard Constraint",
+      "condition": "IF user.max_budget_idr IS SET",
+      "action": "THEN laptop.price_idr <= user.max_budget_idr",
+      "rationale": "Menjamin rekomendasi berada dalam batas anggaran pengguna."
+    },
+    {
+      "id": "R-02",
+      "scope": "Global",
+      "category": "Hard Constraint",
+      "condition": "IF user.mobility_profile IS SET",
+      "action": "THEN laptop.weight_kg <= mobility.max_weight_kg",
+      "rationale": "Menyesuaikan bobot laptop dengan kenyamanan mobilitas yang dipilih."
+    },
+    {
+      "id": "R-03",
+      "scope": "Global",
+      "category": "Hard Constraint",
+      "condition": "IF user.os_group != 'Bebas (Semua OS)'",
+      "action": "THEN laptop.os_group == user.os_group",
+      "rationale": "Memfilter ekosistem sistem operasi sesuai pilihan pengguna."
+    },
+    {
+      "id": "R-04",
+      "scope": "Global",
+      "category": "Hard Constraint",
+      "condition": "IF user.require_ssd == TRUE",
+      "action": "THEN laptop.has_ssd == TRUE",
+      "rationale": "Memastikan kecepatan booting dan akses file menggunakan SSD."
+    },
+    {
+      "id": "R-05",
+      "scope": "Global",
+      "category": "Hard Constraint",
+      "condition": "IF user.require_ips == TRUE",
+      "action": "THEN laptop.is_ips == TRUE",
+      "rationale": "Memastikan sudut pandang luas dan reproduksi warna lebih baik melalui panel IPS."
+    },
+    {
+      "id": "R-06",
+      "scope": "Global",
+      "category": "Hard Constraint",
+      "condition": "IF user.require_touchscreen == TRUE",
+      "action": "THEN laptop.is_touchscreen == TRUE",
+      "rationale": "Memastikan perangkat mendukung input layar sentuh."
+    },
+    {
+      "id": "R-07",
+      "scope": "Global",
+      "category": "Hard Constraint",
+      "condition": "IF user.require_dedicated_gpu == TRUE",
+      "action": "THEN laptop.is_dedicated_gpu == TRUE",
+      "rationale": "Memastikan pemrosesan grafis ditangani GPU terpisah (Nvidia/AMD discrete)."
+    },
+    {
+      "id": "R-08",
+      "scope": "Kuliah / Kantor",
+      "category": "Hard Constraint",
+      "condition": "IF use_case == 'Kuliah / Kantor'",
+      "action": "THEN RAM >= 4 GB AND storage >= 128 GB",
+      "rationale": "Menghindari laptop berkapasitas terlalu kecil untuk produktivitas harian."
+    },
+    {
+      "id": "R-09",
+      "scope": "Kuliah / Kantor",
+      "category": "Soft Constraint",
+      "condition": "IF use_case == 'Kuliah / Kantor'",
+      "action": "PREFER TypeName IN {Notebook, Ultrabook, 2 in 1 Convertible}, SSD, Full HD+, RAM >= 8 GB",
+      "rationale": "Menyeimbangkan harga ekonomis, kenyamanan layar, dan responsivitas harian."
+    },
+    {
+      "id": "R-10",
+      "scope": "Gaming",
+      "category": "Hard Constraint",
+      "condition": "IF use_case == 'Gaming'",
+      "action": "THEN is_dedicated_gpu == TRUE AND gpu_tier >= Mid AND cpu_tier >= Mid AND RAM >= 8 GB AND Full HD+ == TRUE",
+      "rationale": "Menjamin performa layak pada game 3D tanpa mengunci satu kategori tunggal."
+    },
+    {
+      "id": "R-11",
+      "scope": "Gaming",
+      "category": "Soft Constraint",
+      "condition": "IF use_case == 'Gaming'",
+      "action": "PREFER TypeName == Gaming, gpu_tier == High, RAM >= 16 GB, storage >= 1024 GB, SSD",
+      "rationale": "Memprioritaskan performa grafis (GPU 28%), kemampuan menjalankan game (20%), CPU (18%), dan RAM lega (14%)."
+    },
+    {
+      "id": "R-12",
+      "scope": "Desain / Arsitektur / Editing",
+      "category": "Hard Constraint",
+      "condition": "IF use_case == 'Desain / Arsitektur / Editing'",
+      "action": "THEN is_dedicated_gpu == TRUE AND cpu_tier >= Mid AND RAM >= 8 GB AND Full HD+ == TRUE",
+      "rationale": "Menunjang akselerasi GPU, layar tajam, dan RAM besar lintas kategori (Workstation, Gaming, Ultrabook)."
+    },
+    {
+      "id": "R-13",
+      "scope": "Desain / Arsitektur / Editing",
+      "category": "Soft Constraint",
+      "condition": "IF use_case == 'Desain / Arsitektur / Editing'",
+      "action": "PREFER IPS Panel, QHD+/4K, GPU Pro (Quadro/FirePro/Radeon Pro), Workstation/Gaming/Ultrabook, RAM >= 16 GB",
+      "rationale": "Kemampuan software berat (22%), GPU (20%), CPU (18%), RAM (15%), dan kualitas layar (11%) menentukan kelancaran render serta akurasi visual."
+    },
+    {
+      "id": "R-14",
+      "scope": "Programming",
+      "category": "Hard Constraint",
+      "condition": "IF use_case == 'Programming'",
+      "action": "THEN cpu_tier >= Mid AND RAM >= 8 GB AND storage >= 256 GB AND Full HD+ == TRUE",
+      "rationale": "Memungkinkan menjalankan IDE, container, dan notebook data tanpa hambatan memori."
+    },
+    {
+      "id": "R-15",
+      "scope": "Programming",
+      "category": "Soft Constraint",
+      "condition": "IF use_case == 'Programming'",
+      "action": "PREFER cpu_tier == High, RAM >= 16 GB, SSD, TypeName IN {Ultrabook, Notebook, Workstation}",
+      "rationale": "Bobot CPU (28%) dan RAM (26%) mendominasi performa kompilasi, multitasking, dan pemrosesan data."
+    },
+    {
+      "id": "R-16",
+      "scope": "Mobilitas Tinggi",
+      "category": "Hard Constraint",
+      "condition": "IF use_case == 'Mobilitas Tinggi'",
+      "action": "THEN weight_kg <= 1.6 AND RAM >= 4 GB AND storage >= 128 GB",
+      "rationale": "Menjaga bobot perangkat tetap ringan saat dibawa bepergian sepanjang hari."
+    },
+    {
+      "id": "R-17",
+      "scope": "Mobilitas Tinggi",
+      "category": "Soft Constraint",
+      "condition": "IF use_case == 'Mobilitas Tinggi'",
+      "action": "PREFER TypeName IN {Ultrabook, 2 in 1 Convertible, Netbook}, weight_kg <= 1.25, SSD, Touchscreen",
+      "rationale": "Portabilitas memperoleh bobot tertinggi (30%) diikuti kecepatan SSD dan fleksibilitas."
+    },
+    {
+      "id": "R-18",
+      "scope": "Global",
+      "category": "Relaxation Rule",
+      "condition": "IF count(candidates satisfying all hard constraints) == 0",
+      "action": "THEN apply progressive relaxation (REL-01 .. REL-10) until candidates > 0",
+      "rationale": "Mencegah hasil kosong dengan melonggarkan syarat secara bertahap dan transparan."
+    },
+    {
+      "id": "R-19",
+      "scope": "Gaming & Desain",
+      "category": "Capability Rule",
+      "condition": "IF context Gaming OR Desain / Workstation",
+      "action": "THEN evaluate CAP-G1..CAP-G5 (game) atau CAP-C1..CAP-C3 (software berat) dan masukkan ke skor utilitas",
+      "rationale": "Memprioritaskan laptop dalam budget yang benar-benar mampu menjalankan game/software berat target."
+    },
+    {
+      "id": "R-20",
+      "scope": "Global",
+      "category": "Upgradeability Rule",
+      "condition": "IF laptop gagal benchmark HANYA karena RAM/SSD sedangkan GPU & CPU memadai",
+      "action": "THEN beri bobot upgradeability (slot RAM/SSD) dan tampilkan catatan rekomendasi upgrade",
+      "rationale": "Membantu pengguna membedakan keterbatasan GPU permanen dari hambatan RAM/SSD yang bisa di-upgrade."
+    }
+  ],
+  "relaxation_steps": [
+    {
+      "id": "REL-01",
+      "key": "weight_plus_03",
+      "label": "Batas Berat (+0,3 kg)",
+      "delta_kg": 0.3,
+      "description": "Melonggarkan batas bobot maksimal sebesar +0,3 kg."
+    },
+    {
+      "id": "REL-02",
+      "key": "budget_plus_15",
+      "label": "Batas Budget (+15%)",
+      "multiplier": 1.15,
+      "description": "Melonggarkan batas anggaran maksimal sebesar +15%."
+    },
+    {
+      "id": "REL-03",
+      "key": "display_special",
+      "label": "Syarat Touchscreen / IPS",
+      "description": "Mengubah syarat wajib Touchscreen dan/atau IPS menjadi opsional."
+    },
+    {
+      "id": "REL-04",
+      "key": "gpu_tier_down",
+      "label": "Kelas GPU Minimum",
+      "description": "Menurunkan syarat kelas GPU minimum satu tingkat (Mid ke Entry)."
+    },
+    {
+      "id": "REL-05",
+      "key": "weight_plus_09",
+      "label": "Batas Berat (+0,9 kg total)",
+      "delta_kg": 0.9,
+      "description": "Melonggarkan batas bobot maksimal tambahan hingga total +0,9 kg."
+    },
+    {
+      "id": "REL-06",
+      "key": "budget_plus_35",
+      "label": "Batas Budget (+35% total)",
+      "multiplier": 1.35,
+      "description": "Melonggarkan batas anggaran maksimal hingga +35% dari batas awal."
+    },
+    {
+      "id": "REL-07",
+      "key": "os",
+      "label": "Preferensi Sistem Operasi",
+      "description": "Membuka filter sistem operasi agar semua OS ikut dipertimbangkan."
+    },
+    {
+      "id": "REL-08",
+      "key": "hardware_special",
+      "label": "Syarat SSD / Full HD+ / GPU Dedicated",
+      "description": "Melonggarkan syarat wajib SSD, Full HD+, dan/atau GPU dedicated menjadi opsional."
+    },
+    {
+      "id": "REL-09",
+      "key": "use_case_baseline",
+      "label": "Ambang Minimal RAM/Storage/CPU",
+      "description": "Menurunkan batas minimal RAM, penyimpanan, dan kelas CPU agar kandidat tetap tersedia."
+    },
+    {
+      "id": "REL-10",
+      "key": "open_fallback",
+      "label": "Pencarian Terdekat (Buka Budget & Berat)",
+      "description": "Menampilkan laptop terdekat terhadap kebutuhan asli karena seluruh batasan sebelumnya belum menghasilkan kandidat."
+    }
+  ]
+}
